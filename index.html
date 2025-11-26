@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TechQ Pro — Home</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+
+<!-- Auth Modal -->
+<div id="auth-modal" class="auth-modal hidden">
+<div class="auth-box">
+<h2 id="auth-title">Login</h2>
+<input id="auth-email" type="email" placeholder="Email">
+<input id="auth-password" type="password" placeholder="Password">
+
+
+<!-- Shown only during signup -->
+<input id="auth-displayname" class="hidden" type="text" placeholder="Display Name (Optional)">
+<select id="auth-role" class="hidden">
+<option value="player">Player</option>
+<option value="coach">Coach</option>
+</select>
+
+
+<button id="auth-submit">Continue</button>
+<p id="auth-switch">Don't have an account? <span>Signup</span></p>
+<button id="auth-close">Close</button>
+</div>
+</div>
+
+<body>
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+  <h1>Cricket</h1>
+
+  <!-- Profile / Auth controls -->
+  <div id="authControls" style="display:flex;gap:12px;align-items:center;position:relative;">
+    <button class="btn glow" id="loginBtn" onclick="openAuth()">Login</button>
+    <button class="btn ghost" id="logoutBtn" style="display:none;">Logout</button>
+
+    <!-- Profile avatar button -->
+    <button id="profileBtn" class="profile-btn hidden" aria-haspopup="true" aria-expanded="false">
+      <span id="profileAvatar" class="avatar">S</span>
+    </button>
+
+    <!-- Profile dropdown menu -->
+    <div id="profileMenu" class="profile-menu hidden" role="menu" aria-labelledby="profileBtn">
+      <div class="profile-head">
+        <div id="profileAvatarLarge" class="avatar avatar-lg">S</div>
+        <div class="profile-info">
+          <div id="profileName" class="profile-name">Guest</div>
+          <div id="profileRole" class="muted">Not signed in</div>
+          <div id="profileEmail" class="muted small"></div>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <a href="player.html" class="profile-action">My Profile</a>
+        <a href="#" id="settingsLink" class="profile-action">Settings</a>
+        <button id="menuLogout" class="btn">Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="app">
+<aside class="sidebar">
+<div class="brand">TechQ<span>Pro</span></div>
+<nav>
+<a href="cricket.html" class="nav-item">Cricket</a>
+<a href="football.html" class="nav-item">Football</a>
+<a href="volleyball.html" class="nav-item">Volleyball</a>
+<a href="player.html" class="nav-item">Players</a>
+<a href="coaches.html" class="nav-item">Coaches</a>
+</nav>
+<div class="sidebar-footer">© 2025</div>
+</aside>
+
+
+<main class="main">
+<header class="main-header">
+<button class="hamburger" aria-label="toggle menu">☰</button>
+<h1>Welcome to TechQ Pro</h1>
+</header>
+
+
+<section class="hero">
+<div class="hero-left">
+<h2>Create. Train. Improve.</h2>
+<p>Choose a sport from the left to begin — each sport has focused modules. Upload practice videos, choose a style, and interact with coaches.</p>
+<a class="cta" href="cricket.html">Start with Cricket</a>
+</div>
+<div class="hero-right">
+<div class="card-anim">
+<img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7ff5bfb3b3f5f3ec5f9b8a1ee6a1b2f8" alt="sports" />
+</div>
+</div>
+</section>
+
+
+<section class="features">
+<div class="feature">
+<h3>Video Uploads</h3>
+<p>Players can upload practice videos directly from the interface (simulated here). Coaches can reply with time-stamped feedback.</p>
+</div>
+<div class="feature">
+<h3>Choose Style</h3>
+<p>Pick styles like "Aggressive" or "Defensive" for batting, or "Pace" vs "Spin" for bowling — helps coaches give tailored feedback.</p>
+</div>
+<div class="feature">
+<h3>Interactive Feedback</h3>
+<p>Comment threads below each upload let players and coaches discuss technique and drills.</p>
+</div>
+</section>
+
+
+<footer class="main-footer">Need a backend? See the suggestions file at the end.</footer>
+</main>
+</div>
+
+<script type="module" src="js/firebase.js"></script>
+
+...
+<!-- AUTH MODAL HTML SHOULD BE ABOVE THIS -->
+
+<!-- Firebase Authentication UI Handler -->
+<script type="module">
+  import { signup, login, onAuth, logout } from './js/auth.js';
+
+  // Optional: Automatically detect if someone is logged in
+  onAuth(user => {
+    console.log("Current user:", user);
+  });
+</script>
+
+<!-- Auth Modal Behavior JS -->
+<script type="module" src="js/auth-ui.js"></script>
+
+
+</html>

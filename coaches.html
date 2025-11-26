@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coach Dashboard — TechQ Pro</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand">TechQ<span>Pro</span></div>
+<nav>
+<a href="cricket.html" class="nav-item">Cricket</a>
+<a href="football.html" class="nav-item">Football</a>
+<a href="volleyball.html" class="nav-item">Volleyball</a>
+<a href="player.html" class="nav-item">Players</a>
+<a href="coaches.html" class="nav-item active">Coaches</a>
+</nav>
+<div class="sidebar-footer">© 2025</div>
+</aside>
+
+
+<main class="main">
+<header class="main-header">
+<button class="back" onclick="location.href='index.html'">← Home</button>
+<h1>Coach Dashboard</h1>
+</header>
+
+
+<section class="section card">
+<h2>Incoming Player Uploads</h2>
+<p class="muted">Here coaches can browse recent uploads, filter by sport/kind/style, and reply with time-stamped feedback.</p>
+
+
+<div class="coach-controls">
+<label>Filter by sport:</label>
+<select id="filterSport">
+<option value="cricket">Cricket</option>
+<option value="football">Football</option>
+<option value="volleyball">Volleyball</option>
+</select>
+
+
+<label style="margin-left:12px">Search:</label>
+<input id="searchInput" placeholder="search by player email or message" />
+</div>
+
+
+<div id="incomingList" class="uploads-list" style="margin-top:16px"></div>
+
+
+</section>
+
+
+<footer class="main-footer"></footer>
+</main>
+</div>
+
+<!-- scripts -->
+<script type="module" src="js/firebase.js"></script>
+<script type="module" src="js/auth.js"></script>
+<script type="module" src="js/auth-ui.js"></script>
+<script type="module">
+import { db, auth } from './js/firebase.js';
+import { onAuth } from './js/auth.js';
+import { collection, query, where, orderBy, onSnapshot } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+
+const incomingList = document.getElementById('incomingList');
+const filterSport = document.getElementById('filterSport');
+const searchInput = document.getElementById('searchInput');
+
+
+let currentUser = null;
+onAuth(u => { currentUser = u; });
+
+
+function startListener() {
+const q = query(collection(db, 'uploads'), orderBy('createdAt', 'desc'));
+return onSnapshot(q, snap => {
+incomingList.innerHTML = '';
+snap.forEach(docSnap => {
+const u = docSnap.data();
+const id = docSnap.id;
+// basic filter
+if (filterSport.value && u.sport !== filterSport.value) return;
+if (searchInput.value) {
+const s = searchInput.value.toLowerCase();
+if (!((u.email||'').toLowerCase().includes(s) || (u.message||'').toLowerCase().includes(s))) return;
+}
+card.className = 'upload-card-small';
+card.innerHTML = `
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div><strong>${u.email||'Unknown'}</strong><div class='muted small'>${new Date((u.createdAt && u.createdAt.toDate) ? u.createdAt.toDate() : u.createdAt).toLocaleString()}</div></div>
+<div class='muted small'>${u.kind} — ${JSON.stringify(u.detail || {})}</div>
+</div>
+<div style="margin-top:8px"><video controls src="${u.videoURL}" style="width:100%;max-height:240px;border-radius:8px"></video></div>
+<div style="margin-top:8px">${u.message||''}</div>
+<div style="margin-top:8px" id="replies_${id}"></div>
+<div style="margin-top:8px">
+<textarea id="reply_box_${id}" placeholder="Write feedback (timestamps allowed)"></textarea>
+<button class="btn" onclick="postReply('${id}')">Post Reply</button>
+</div>
+`;
+
+
+incomingList.appendChild(card);
+});
+});
+}
+let unsub = startListener();
+
+
+// postReply function (simple implementation)
+window.postReply = async function(uploadId) {
+const ta = document.getElementById('reply_box_' + uploadId);
+const text = ta.value.trim();
+if (!text) { alert('Write a reply first'); return; }
+try {
+const { addDoc, collection, serverTimestamp } = await import('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js');
+await addDoc(collection(db, 'uploads', uploadId, 'replies'), { uid: currentUser.uid, email: currentUser.email, text, createdAt: serverTimestamp() });
+ta.value = '';
+alert('Reply posted');
+} catch (err) { console.error(err); alert('Failed to post reply: '+err.message); }
+};
+
+
+</script>
+</body>
+</html>
